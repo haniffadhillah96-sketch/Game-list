@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GateHub &middot; Fish It — Catch Log</title>
+<link rel="icon" href="https://ggmddlcbotadvnskhpyz.supabase.co/storage/v1/object/public/fishit/gatehub-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0b0e;
+    --bg2: #111116;
+    --panel: #14141b;
+    --line: #23232e;
+    --line2: #2e2e3c;
+    --txt: #ecebe6;
+    --mut: #8b8b98;
+    --dim: #5a5a68;
+    --gold: #f0a832;
+    --gold-soft: #f0a83222;
+    --green: #4ade80;
+    --red: #f87171;
+    --serif: "Instrument Serif", Georgia, serif;
+    --sans: "Inter", system-ui, sans-serif;
+    --mono: "JetBrains Mono", monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--txt);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    position: relative;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 1; }
+
+  /* ===== header ===== */
+  header {
+    border-bottom: 1px solid var(--line);
+    padding: 26px 0 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand img { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line2); }
+  .brand .t1 {
+    font-family: var(--serif); font-size: 27px; letter-spacing: .01em;
+  }
+  .brand .t1 em { color: var(--gold); font-style: italic; }
+  .brand .t2 {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .22em;
+    color: var(--mut); text-transform: uppercase; margin-top: 3px;
+  }
+  .live {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .14em;
+    color: var(--mut); border: 1px solid var(--line); border-radius: 999px;
+    padding: 8px 14px; background: var(--bg2);
+  }
+  .live .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, .5);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(74,222,128,.45); }
+    70% { box-shadow: 0 0 0 7px rgba(74,222,128,0); }
+    100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); }
+  }
+
+  /* ===== hero ===== */
+  .hero { padding: 54px 0 34px; }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(38px, 6vw, 62px); line-height: 1.05;
+    letter-spacing: -.01em;
+  }
+  .hero h1 em { color: var(--gold); }
+  .hero p {
+    color: var(--mut); margin-top: 14px; max-width: 520px;
+    font-size: 14.5px; line-height: 1.65;
+  }
+
+  /* ===== stats ===== */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    margin: 8px 0 40px;
+  }
+  .stat {
+    padding: 22px 20px 20px; border-right: 1px solid var(--line);
+  }
+  .stat:last-child { border-right: none; }
+  .stat .k {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .2em;
+    color: var(--dim); text-transform: uppercase;
+  }
+  .stat .v {
+    font-family: var(--serif); font-size: 34px; margin-top: 8px;
+    font-weight: 400;
+  }
+  .stat .v small { font-size: 15px; color: var(--mut); font-family: var(--sans); }
+
+  /* ===== filter bar ===== */
+  .filters {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    margin-bottom: 26px;
+  }
+  .filters .lbl {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .18em;
+    color: var(--dim); text-transform: uppercase; margin-right: 4px;
+  }
+  .chip {
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: .04em;
+    color: var(--mut); background: transparent;
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 14px; cursor: pointer; transition: all .15s ease;
+  }
+  .chip:hover { color: var(--txt); border-color: var(--line2); }
+  .chip.on { color: #14120a; background: var(--gold); border-color: var(--gold); font-weight: 500; }
+  select.sel {
+    font-family: var(--mono); font-size: 11.5px; color: var(--mut);
+    background: var(--bg2); border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 12px; cursor: pointer; outline: none;
+  }
+  select.sel:focus { border-color: var(--gold); }
+  select.sel option { background: var(--panel); color: var(--txt); }
+
+  /* ===== feed ===== */
+  .feed-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding-bottom: 12px; border-bottom: 1px solid var(--line2);
+  }
+  .feed-head h2 { font-family: var(--serif); font-size: 24px; font-weight: 400; }
+  .feed-head .count { font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: .1em; }
+
+  .row {
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    gap: 18px; align-items: center;
+    padding: 16px 4px;
+    border-bottom: 1px solid var(--line);
+    transition: background .15s ease;
+  }
+  .row:hover { background: rgba(255,255,255,.018); }
+  .row img.fish {
+    width: 64px; height: 64px; object-fit: contain;
+    background: var(--bg2); border: 1px solid var(--line); border-radius: 12px;
+  }
+  .row .fish-name { font-family: var(--serif); font-size: 21px; line-height: 1.15; }
+  .row .meta {
+    display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 7px;
+    font-family: var(--mono); font-size: 11px; color: var(--mut);
+  }
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+    border: 1px solid; font-weight: 500;
+  }
+  .row .right { text-align: right; }
+  .row .weight { font-family: var(--serif); font-size: 22px; }
+  .row .when { font-family: var(--mono); font-size: 10.5px; color: var(--dim); margin-top: 5px; }
+
+  /* rarity colors */
+  .r-Common     { color: #9aa0a6; border-color: #9aa0a655; }
+  .r-Uncommon   { color: #4ade80; border-color: #4ade8055; }
+  .r-Rare       { color: #60a5fa; border-color: #60a5fa55; }
+  .r-Epic       { color: #c084fc; border-color: #c084fc55; }
+  .r-Legendary  { color: #fb923c; border-color: #fb923c55; }
+  .r-Mythic     { color: #f87171; border-color: #f8717155; }
+  .r-Mythical   { color: #f472b6; border-color: #f472b655; }
+  .r-Secret     { color: #f0a832; border-color: #f0a83266; }
+  .r-Forgotten  { color: #2dd4bf; border-color: #2dd4bf55; }
+  .r-Unknown    { color: #8b8b98; border-color: #8b8b9855; }
+
+  .empty {
+    text-align: center; padding: 90px 20px; color: var(--mut);
+  }
+  .empty img { width: 72px; opacity: .5; margin-bottom: 20px; }
+  .empty h3 { font-family: var(--serif); font-size: 26px; font-weight: 400; color: var(--txt); }
+  .empty p { font-size: 13.5px; margin-top: 10px; line-height: 1.7; }
+  .empty code {
+    font-family: var(--mono); font-size: 12px; color: var(--gold);
+    background: var(--gold-soft); padding: 2px 7px; border-radius: 5px;
+  }
+
+  footer {
+    margin-top: 70px; border-top: 1px solid var(--line);
+    padding: 26px 0 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .12em;
+    color: var(--dim); text-transform: uppercase;
+  }
+  footer a { color: var(--mut); text-decoration: none; }
+  footer a:hover { color: var(--gold); }
+
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--panel); border: 1px solid var(--line2);
+    color: var(--mut); font-family: var(--mono); font-size: 11px;
+    padding: 10px 16px; border-radius: 10px; opacity: 0;
+    transition: opacity .3s ease; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 720px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stat:nth-child(2) { border-right: none; }
+    .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .row { grid-template-columns: 48px 1fr auto; gap: 12px; }
+    .row img.fish { width: 48px; height: 48px; }
+    .row .fish-name { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <img src="https://ggmddlcbotadvnskhpyz.supabase.co/storage/v1/object/public/fishit/gatehub-logo.png" alt="GateHub">
+      <div>
+        <div class="t1">Gate<em>Hub</em></div>
+        <div class="t2">Fish It &middot; Catch Log</div>
+      </div>
+    </div>
+    <div class="live"><span class="dot"></span><span id="live-label">LIVE</span></div>
+  </header>
+
+  <section class="hero">
+    <h1>Setiap tangkapan,<br><em>tercatat.</em></h1>
+    <p>Log realtime semua ikan yang tertangkap lewat GateHub Webhook. Data masuk otomatis dari dalam game, tampil di sini dalam hitungan detik.</p>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="k">Total Tangkapan</div><div class="v" id="st-total">&mdash;</div></div>
+    <div class="stat"><div class="k">Rarity Tertinggi</div><div class="v" id="st-rare" style="font-size:26px">&mdash;</div></div>
+    <div class="stat"><div class="k">Ikan Terberat</div><div class="v" id="st-heavy" style="font-size:26px">&mdash;</div></div>
+    <div class="stat"><div class="k">Pemain</div><div class="v" id="st-players">&mdash;</div></div>
+  </section>
+
+  <div class="filters">
+    <span class="lbl">Rarity</span>
+    <span id="rarity-chips" style="display:contents"></span>
+    <span class="lbl" style="margin-left:10px">Variant</span>
+    <select class="sel" id="f-variant"><option value="">Semua</option></select>
+    <span class="lbl" style="margin-left:10px">Urutkan</span>
+    <select class="sel" id="f-sort">
+      <option value="time">Terbaru</option>
+      <option value="weight">Terberat</option>
+    </select>
+  </div>
+
+  <div class="feed-head">
+    <h2>Catch Feed</h2>
+    <span class="count" id="feed-count"></span>
+  </div>
+  <div id="feed"></div>
+
+  <footer>
+    <span>GateHub &copy; 2026 &middot; Fish It</span>
+    <a href="https://bloxodes.com/wiki/fish-it/fish" target="_blank">Fish Database &rarr;</a>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL = "https://ggmddlcbotadvnskhpyz.supabase.co/rest/v1/catches";
+const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdnbWRkbGNib3RhZHZuc2tocHl6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NzMzODEsImV4cCI6MjExMjE0OTM4MX0.LlkPtuXZ9CqWyqYwFmRDf4fNci3EjfXhwP9CkxpS0cE";
+const RARITY_ORDER = ["Forgotten","Secret","Mythical","Mythic","Legendary","Epic","Rare","Uncommon","Common","Unknown"];
+
+let ALL = [];
+let rarityFilter = "";
+let variantFilter = "";
+let sortMode = "time";
+
+const $ = id => document.getElementById(id);
+
+async function load() {
+  try {
+    const res = await fetch(API_URL + "?select=*&order=created_at.desc&limit=300", {
+      headers: { apikey: API_KEY, Authorization: "Bearer " + API_KEY }
+    });
+    if (!res.ok) throw new Error("http " + res.status);
+    ALL = await res.json();
+    $("live-label").textContent = "LIVE";
+    render();
+  } catch (e) {
+    $("live-label").textContent = "OFFLINE";
+    document.querySelector(".live .dot").style.background = "var(--red)";
+    document.querySelector(".live .dot").style.animation = "none";
+    if (ALL.length === 0) showEmpty(true);
+  }
+}
+
+function fmtWeight(w) {
+  w = Number(w) || 0;
+  if (w >= 1e6) return (w/1e6).toFixed(2) + "M kg";
+  if (w >= 1e3) return (w/1e3).toFixed(2) + "K kg";
+  return w.toFixed(2) + " kg";
+}
+
+function timeAgo(iso) {
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return "baru saja";
+  if (s < 3600) return Math.floor(s/60) + " mnt lalu";
+  if (s < 86400) return Math.floor(s/3600) + " jam lalu";
+  return Math.floor(s/86400) + " hari lalu";
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function filtered() {
+  let out = ALL.slice();
+  if (rarityFilter) out = out.filter(r => r.rarity === rarityFilter);
+  if (variantFilter) out = out.filter(r => (r.variant || "").includes(variantFilter));
+  if (sortMode === "weight") out.sort((a,b) => (b.weight||0) - (a.weight||0));
+  return out;
+}
+
+function renderStats() {
+  $("st-total").textContent = ALL.length;
+  const best = ALL.slice().sort((a,b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity))[0];
+  $("st-rare").textContent = best ? best.rarity : "-";
+  if (best) $("st-rare").className = "v r-" + best.rarity;
+  const heavy = ALL.slice().sort((a,b) => (b.weight||0) - (a.weight||0))[0];
+  $("st-heavy").innerHTML = heavy ? fmtWeight(heavy.weight) + " <small>" + esc(heavy.fish) + "</small>" : "-";
+  $("st-players").textContent = new Set(ALL.map(r => r.player)).size;
+}
+
+function renderFeed() {
+  const list = filtered();
+  $("feed-count").textContent = list.length + " / " + ALL.length + " tangkapan";
+  if (!ALL.length) { showEmpty(true); return; }
+  showEmpty(false);
+  $("feed").innerHTML = list.map(r => `
+    <div class="row">
+      <img class="fish" src="${esc(r.img || "https://ggmddlcbotadvnskhpyz.supabase.co/storage/v1/object/public/fishit/gatehub-logo.png")}"
+           onerror="this.src='https://ggmddlcbotadvnskhpyz.supabase.co/storage/v1/object/public/fishit/gatehub-logo.png'">
+      <div>
+        <div class="fish-name">${esc(r.fish)}</div>
+        <div class="meta">
+          <span class="badge r-${esc(r.rarity)}">${esc(r.rarity)}</span>
+          ${r.variant ? `<span>${esc(r.variant)}</span>` : ""}
+          <span>${esc(r.chance || "")}</span>
+          <span style="color:var(--dim)">by ${esc(r.player || "?")}</span>
+        </div>
+      </div>
+      <div class="right">
+        <div class="weight">${fmtWeight(r.weight)}</div>
+        <div class="when">${timeAgo(r.created_at)}</div>
+      </div>
+    </div>`).join("");
+}
+
+function showEmpty(on) {
+  $("feed").innerHTML = on ? `
+    <div class="empty">
+      <img src="https://ggmddlcbotadvnskhpyz.supabase.co/storage/v1/object/public/fishit/gatehub-logo.png">
+      <h3>Belum ada tangkapan</h3>
+      <p>Pastikan database sudah di-setup (jalankan <code>supabase-setup.sql</code> di Supabase Dashboard)<br>
+      dan script <code>Webhook_Distributable.lua</code> sudah jalan di executor.</p>
+    </div>` : "";
+}
+
+function buildFilters() {
+  const rarities = [...new Set(ALL.map(r => r.rarity))]
+    .sort((a,b) => RARITY_ORDER.indexOf(a) - RARITY_ORDER.indexOf(b));
+  $("rarity-chips").innerHTML =
+    `<button class="chip ${!rarityFilter ? "on" : ""}" data-r="">Semua</button>` +
+    rarities.map(r => `<button class="chip ${rarityFilter === r ? "on" : ""}" data-r="${esc(r)}">${esc(r)}</button>`).join("");
+  document.querySelectorAll("#rarity-chips .chip").forEach(b => {
+    b.onclick = () => { rarityFilter = b.dataset.r; buildFilters(); renderFeed(); };
+  });
+  const variants = [...new Set(ALL.flatMap(r => r.variant ? r.variant.split(" ") : []))].sort();
+  const cur = variantFilter;
+  $("f-variant").innerHTML = `<option value="">Semua</option>` +
+    variants.map(v => `<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(v)}</option>`).join("");
+}
+
+function render() { renderStats(); buildFilters(); renderFeed(); }
+
+$("f-variant").onchange = e => { variantFilter = e.target.value; renderFeed(); };
+$("f-sort").onchange = e => { sortMode = e.target.value; renderFeed(); };
+
+let toastTimer;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+let lastCount = null;
+function poll() {
+  const prev = ALL.length;
+  load().then(() => {
+    if (lastCount !== null && ALL.length > prev) toast("+ " + (ALL.length - prev) + " tangkapan baru");
+    lastCount = ALL.length;
+  });
+}
+poll();
+setInterval(poll, 15000);
+</script>
+</body>
+</html>
